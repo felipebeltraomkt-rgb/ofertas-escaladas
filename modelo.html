@@ -185,7 +185,7 @@ async function disparar(modo) {
 let rodando = false;
 async function verStatus() {
   const h = chave() ? { Authorization: `Bearer ${chave()}` } : {};
-  const r = await fetch(`${API}/runs?per_page=1`, { headers: h }).then((x) => x.json()).catch(() => null);
+  const r = await fetch(`${API}/workflows/${GH.wf}/runs?per_page=1`, { headers: h }).then((x) => x.json()).catch(() => null);
   const run = r && r.workflow_runs && r.workflow_runs[0];
   const s = $('#status');
   if (run && run.status !== 'completed') {
