@@ -95,6 +95,8 @@ import { calcularScore, PESOS_PADRAO, FAIXAS_DURACAO as FAIXAS_DUR, faixaDuracao
 
 // Endereço do backend (Cloudflare Worker). As credenciais do GitHub ficam SÓ no servidor.
 const BACKEND = '__BACKEND__'.startsWith('__') ? '' : '__BACKEND__';
+// Imagem que não carregou (print antigo removido do site): some, em vez de aparecer quebrada
+document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 
 const S = { aba: 'visao', dados: null, exec: [], conc: {}, fb: { descartes: [], monitoradas: [], favoritas: [] }, cfg: {}, eu: null, status: null, filtros: {}, carregadoEm: null };
 const $ = (s) => document.querySelector(s);
