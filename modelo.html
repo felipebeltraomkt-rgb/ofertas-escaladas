@@ -1,0 +1,208 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Biblioteca de Ofertas Escaladas</title>
+<style>
+:root{--bg:#0d0f12;--card:#161a1f;--card2:#1d2228;--line:#272d35;--tx:#e9edf2;--mut:#8b95a3;--hot:#ff5a36;--warm:#ffb020;--cool:#4aa3ff;--up:#2fd27a;--down:#ff5470;--acc:#7c5cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(13,15,18,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:16px;padding:14px 0 10px;flex-wrap:wrap}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}h1 span{color:var(--hot)}
+.meta{color:var(--mut);font-size:12.5px}
+.upd{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:#3a424d}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs{display:flex;gap:4px}
+.tab{padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;color:var(--mut);font-weight:600;border-bottom:2px solid transparent}
+.tab.on{color:var(--tx);border-bottom-color:var(--acc)}.tab b{font-weight:600;background:var(--card2);padding:1px 7px;border-radius:10px;margin-left:6px;font-size:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0}
+select,input[type=search]{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+input[type=search]{min-width:220px}label.ck{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.stat .v{font-size:24px;font-weight:700}.stat .l{color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;padding:12px 0 40px}
+.of{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.shot{position:relative;aspect-ratio:16/10;background:#0a0c0e center top/cover no-repeat;border-bottom:1px solid var(--line);display:block}
+.shot .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.tier{position:absolute;top:10px;left:10px;font-weight:700;font-size:12px;padding:4px 9px;border-radius:20px;background:rgba(0,0,0,.7)}
+.t3{color:var(--hot)}.t2{color:var(--warm)}.t1{color:var(--cool)}
+.vslb{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px;background:var(--acc);color:#fff}
+.body{padding:12px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
+.nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-6px}
+.nums{display:flex;align-items:flex-end;gap:14px}
+.big{font-size:28px;font-weight:800;line-height:1}.big small{font-size:12px;color:var(--mut);font-weight:500;display:block;margin-top:3px}
+.dl{font-weight:700;font-size:13px}.dl.u{color:var(--up)}.dl.d{color:var(--down)}.dl.n{color:var(--mut)}
+svg.sp{margin-left:auto}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tg{background:var(--card2);border:1px solid var(--line);color:#c6ced8;border-radius:6px;padding:2px 8px;font-size:12px}
+.tg.price{color:var(--up);border-color:#1f4a33}
+.crs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cr{aspect-ratio:1;border-radius:8px;background:#0a0c0e center/cover;position:relative;border:1px solid var(--line);cursor:pointer}
+.cr .m{position:absolute;bottom:3px;right:3px;font-size:10.5px;background:rgba(0,0,0,.75);padding:1px 5px;border-radius:5px}
+.cr .pl{position:absolute;top:3px;left:4px;font-size:11px}
+.acts{display:flex;gap:6px;margin-top:auto}.acts .btn{flex:1;justify-content:center;font-size:12.5px;padding:7px 8px}
+.empty{color:var(--mut);padding:60px 0;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:9;padding:20px}.modal.on{display:grid}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;padding:20px;max-height:85vh;overflow:auto}
+.mbox h3{margin:0 0 10px}.mbox p{color:#c6ced8;white-space:pre-wrap}
+code{background:var(--card2);padding:2px 6px;border-radius:5px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1>🔥 Biblioteca de <span>Ofertas Escaladas</span></h1>
+    <div class="meta" id="meta"></div>
+    <div class="upd"><span class="meta" id="status"></span><button class="btn pri" id="btnUpd" onclick="abrirAtualizar()">↻ Atualizar agora</button></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div></header>
+<main class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Buscar nome, título, texto…">
+    <select id="nicho"><option value="">Todos os nichos</option></select>
+    <select id="plat"><option value="">Todas as plataformas</option></select>
+    <select id="min"><option value="5">5+ anúncios</option><option value="20">20+ anúncios</option><option value="50">50+ (escaladas)</option><option value="100">100+</option></select>
+    <select id="ord"><option value="ativos">Mais anúncios ativos</option><option value="delta">Maior crescimento</option><option value="dias">Rodando há mais tempo</option><option value="preco">Menor preço</option></select>
+    <label class="ck"><input type="checkbox" id="lt"> Só com preço low ticket detectado (até R$ 147)</label>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<div class="modal" id="upd" onclick="if(event.target===this)this.classList.remove('on')"><div class="mbox" id="updb"></div></div>
+<div class="modal" id="crm" onclick="if(event.target===this)this.classList.remove('on')"><div class="mbox" id="crb"></div></div>
+<script>
+const D = /*__DADOS__*/null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = (n) => n == null ? '—' : n.toLocaleString('pt-BR');
+const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let tab = 'todas';
+if (!D) { document.getElementById('grid').innerHTML = '<div class="empty">Ainda não há dados. Rode o Atualizar.bat.</div>'; }
+else init();
+
+function tier(n) { return n >= 50 ? ['t3', '🔥 Escalada'] : n >= 20 ? ['t2', '⚡ Aquecendo'] : ['t1', '🧪 Em teste']; }
+function spark(h) {
+  if (!h || h.length < 2) return '';
+  const w = 70, ht = 24, mx = Math.max(...h), mn = Math.min(...h), r = mx - mn || 1;
+  const pts = h.map((v, i) => `${(i / (h.length - 1)) * w},${ht - 2 - ((v - mn) / r) * (ht - 4)}`).join(' ');
+  const c = h[h.length - 1] >= h[0] ? 'var(--up)' : 'var(--down)';
+  return `<svg class="sp" width="${w}" height="${ht}"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2"/></svg>`;
+}
+function init() {
+  const dt = new Date(D.atualizadoEm);
+  $('#meta').textContent = `Atualizado em ${dt.toLocaleDateString('pt-BR')} às ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${num(D.anunciantesVistos)} anunciantes analisados · Biblioteca de Anúncios da Meta (Brasil)`;
+  const fill = (id, vals) => { const s = $(id); [...new Set(vals)].filter(Boolean).sort().forEach((v) => s.insertAdjacentHTML('beforeend', `<option>${esc(v)}</option>`)); };
+  fill('#nicho', D.ofertas.map((o) => o.nicho)); fill('#plat', D.ofertas.map((o) => o.plataforma));
+  ['q', 'nicho', 'plat', 'min', 'ord', 'lt'].forEach((id) => $('#' + id).addEventListener('input', render));
+  render();
+}
+function filtradas(ignTab) {
+  const q = $('#q').value.toLowerCase(), ni = $('#nicho').value, pl = $('#plat').value, mn = +$('#min').value, lt = $('#lt').checked;
+  return D.ofertas.filter((o) => (ignTab || tab === 'todas' || (tab === 'vsl' && o.vsl) || (tab === 'subindo' && o.delta > 0))
+    && o.ativos >= mn && (!ni || o.nicho === ni) && (!pl || o.plataforma === pl) && (!lt || o.lowTicket)
+    && (!q || [o.nome, o.titulo, o.lp, ...o.criativos.map((c) => c.texto)].join(' ').toLowerCase().includes(q)));
+}
+function render() {
+  const base = filtradas(true);
+  const tabs = [['todas', 'Todas as ofertas', base.length], ['vsl', '🎬 Com VSL', base.filter((o) => o.vsl).length], ['subindo', '📈 Subindo', base.filter((o) => o.delta > 0).length]];
+  $('#tabs').innerHTML = tabs.map(([k, l, n]) => `<div class="tab ${tab === k ? 'on' : ''}" data-t="${k}">${l}<b>${n}</b></div>`).join('');
+  document.querySelectorAll('.tab').forEach((t) => t.onclick = () => { tab = t.dataset.t; render(); });
+  const ord = $('#ord').value;
+  const L = filtradas().sort((a, b) => ord === 'delta' ? (b.delta ?? -1e9) - (a.delta ?? -1e9) : ord === 'dias' ? (b.dias ?? 0) - (a.dias ?? 0) : ord === 'preco' ? (a.preco ?? 1e9) - (b.preco ?? 1e9) : b.ativos - a.ativos);
+  const esc50 = L.filter((o) => o.ativos >= 50).length;
+  $('#stats').innerHTML = [[L.length, 'ofertas nesta visão'], [esc50, '🔥 escaladas (50+ anúncios)'], [L.filter((o) => o.vsl).length, '🎬 com VSL'], [L.filter((o) => o.delta > 0).length, '📈 subindo desde a última atualização']]
+    .map(([v, l]) => `<div class="stat"><div class="v">${num(v)}</div><div class="l">${l}</div></div>`).join('');
+  $('#grid').innerHTML = L.length ? L.map(card).join('') : '<div class="empty">Nenhuma oferta com esses filtros.</div>';
+}
+function card(o) {
+  const [tc, tl] = tier(o.ativos);
+  const dl = o.delta == null ? '<span class="dl n">novo</span>' : o.delta > 0 ? `<span class="dl u">▲ ${o.delta}</span>` : o.delta < 0 ? `<span class="dl d">▼ ${-o.delta}</span>` : '<span class="dl n">= 0</span>';
+  let host = ''; try { host = new URL(o.lp).hostname.replace('www.', ''); } catch (e) {}
+  return `<div class="of">
+  <a class="shot" href="${esc(o.lp)}" target="_blank" rel="noopener" style="${o.print ? `background-image:url('${o.print}')` : ''}">${o.print ? '' : '<div class="ph">sem print da página</div>'}
+    <span class="tier ${tc}">${tl}</span>${o.vsl ? `<span class="vslb">🎬 VSL${o.player ? ' · ' + esc(o.player) : ''}</span>` : ''}</a>
+  <div class="body">
+    <div class="nm" title="${esc(o.nome)}">${esc(o.nome || 'Anunciante')}</div>
+    <div class="tt" title="${esc(o.titulo)}">${esc(o.titulo || host)}</div>
+    <div class="nums"><div class="big">${num(o.ativos)}<small>anúncios ativos</small></div>
+      <div class="big" style="font-size:20px">${o.dias ?? '—'}<small>dias rodando</small></div>${dl}${spark(o.hist)}</div>
+    <div class="tags">${o.preco != null ? `<span class="tg price">${brl(o.preco)}</span>` : ''}<span class="tg">${esc(o.nicho)}</span>${o.plataforma ? `<span class="tg">${esc(o.plataforma)}</span>` : ''}<span class="tg">${esc(host)}</span></div>
+    <div class="crs">${o.criativos.map((c, i) => `<div class="cr" style="${c.img ? `background-image:url('${c.img}')` : ''}" onclick="verCr('${o.id}',${i})">${c.video ? '<span class="pl">▶</span>' : ''}${c.mult > 1 ? `<span class="m">×${c.mult}</span>` : ''}</div>`).join('')}</div>
+    <div class="acts"><a class="btn" href="${esc(o.biblioteca)}" target="_blank" rel="noopener">📚 Ver anúncios</a><a class="btn" href="${esc(o.lp)}" target="_blank" rel="noopener">🛒 Página de vendas</a></div>
+  </div></div>`;
+}
+function verCr(id, i) {
+  const o = D.ofertas.find((x) => x.id === id), c = o.criativos[i];
+  $('#crb').innerHTML = `<h3>${esc(o.nome)}</h3>${c.img ? `<img src="${c.img}" style="width:100%;border-radius:10px;margin-bottom:10px">` : ''}
+  <p>${esc(c.texto)}</p><div style="display:flex;gap:8px"><a class="btn pri" target="_blank" rel="noopener" href="https://www.facebook.com/ads/library/?id=${c.id}">Abrir anúncio na Biblioteca</a><button class="btn" onclick="this.closest('.modal').classList.remove('on')">Fechar</button></div>`;
+  $('#crm').classList.add('on');
+}
+// ---------- Atualizar pelo site ----------
+const GH = { dono: 'felipebeltraomkt-rgb', repo: 'ofertas-escaladas', wf: 'minerar.yml' };
+const API = `https://api.github.com/repos/${GH.dono}/${GH.repo}/actions`;
+const chave = () => localStorage.getItem('ghChave');
+function fecharUpd() { $('#upd').classList.remove('on'); }
+function abrirAtualizar() {
+  const b = $('#updb');
+  if (!chave()) {
+    b.innerHTML = `<h3>🔑 Configurar uma única vez neste aparelho</h3>
+    <p>Para o botão funcionar, este navegador precisa de uma chave de acesso do seu GitHub. Ela fica salva <b>só neste aparelho</b>, nunca no site.
+
+1. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:#9d86ff">Clique aqui para criar a chave</a> (entre no GitHub se pedir).
+2. <b>Token name:</b> Atualizar ofertas · <b>Expiration:</b> escolha <i>No expiration</i> (ou 1 ano).
+3. <b>Repository access:</b> <i>Only select repositories</i> → <b>ofertas-escaladas</b>.
+4. <b>Permissions</b> → <b>Add permissions</b> → <b>Actions</b> → mude para <i>Read and write</i>.
+5. Clique em <b>Generate token</b>, copie a chave (começa com <code>github_pat_</code>) e cole abaixo.</p>
+    <input id="chv" type="password" placeholder="github_pat_..." style="width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px;margin:4px 0 12px">
+    <div style="display:flex;gap:8px"><button class="btn pri" onclick="salvarChave()">Salvar</button><button class="btn" onclick="fecharUpd()">Cancelar</button></div>`;
+  } else {
+    b.innerHTML = `<h3>↻ Atualizar agora</h3>
+    <p>A mineração roda nos servidores do GitHub (seu PC pode estar desligado) e leva de 15 a 30 minutos. Quando terminar, esta página recarrega sozinha se estiver aberta.
+
+A biblioteca também se atualiza sozinha todo dia às 9h.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" onclick="disparar('rapida')">Varredura rápida</button><button class="btn" onclick="disparar('completa')">Varredura completa (mais lenta)</button><button class="btn" onclick="fecharUpd()">Cancelar</button></div>
+    <p style="font-size:12px;color:var(--mut);margin-top:14px">Trocar de chave? <a href="#" style="color:var(--mut)" onclick="localStorage.removeItem('ghChave');abrirAtualizar();return false">Remover a chave deste aparelho</a></p>`;
+  }
+  $('#upd').classList.add('on');
+}
+async function salvarChave() {
+  const v = $('#chv').value.trim();
+  if (!v) return;
+  const r = await fetch(`${API}/workflows/${GH.wf}`, { headers: { Authorization: `Bearer ${v}` } }).catch(() => null);
+  if (!r || !r.ok) { alert('Essa chave não funcionou. Confira se escolheu o repositório ofertas-escaladas e a permissão Actions: Read and write.'); return; }
+  localStorage.setItem('ghChave', v); abrirAtualizar();
+}
+async function disparar(modo) {
+  const r = await fetch(`${API}/workflows/${GH.wf}/dispatches`, { method: 'POST', headers: { Authorization: `Bearer ${chave()}`, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'main', inputs: { modo } }) }).catch(() => null);
+  if (!r || r.status !== 204) { alert('Não consegui iniciar a atualização' + (r && r.status === 401 ? ': a chave expirou ou foi apagada. Configure de novo.' : '. Tente de novo em instantes.')); if (r && r.status === 401) localStorage.removeItem('ghChave'); return; }
+  fecharUpd(); $('#status').textContent = '🔄 Iniciando atualização…'; setTimeout(verStatus, 8000);
+}
+let rodando = false;
+async function verStatus() {
+  const h = chave() ? { Authorization: `Bearer ${chave()}` } : {};
+  const r = await fetch(`${API}/runs?per_page=1`, { headers: h }).then((x) => x.json()).catch(() => null);
+  const run = r && r.workflow_runs && r.workflow_runs[0];
+  const s = $('#status');
+  if (run && run.status !== 'completed') {
+    rodando = true;
+    const min = Math.max(0, Math.round((Date.now() - new Date(run.run_started_at || run.created_at)) / 60000));
+    s.textContent = `🔄 Atualizando… (${min} min)`; $('#btnUpd').disabled = true;
+    setTimeout(verStatus, 30000);
+  } else {
+    $('#btnUpd').disabled = false;
+    if (rodando) {
+      rodando = false;
+      if (run && run.conclusion === 'success') { s.textContent = '✅ Atualizado! Recarregando…'; setTimeout(() => location.reload(), 90000); }
+      else s.textContent = '⚠️ A Meta limitou as buscas agora. A biblioteca continua igual; tente mais tarde.';
+    }
+  }
+}
+verStatus();
+</script>
+</body>
+</html>

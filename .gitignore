@@ -1,0 +1,5 @@
+node_modules/
+site/
+data/ofertas.json
+data/diagnostico.json
+mineracao.log

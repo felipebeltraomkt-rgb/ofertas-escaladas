@@ -1,0 +1,61 @@
+name: Atualizar ofertas
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'Tipo de varredura'
+        type: choice
+        options: [rapida, completa]
+        default: rapida
+  schedule:
+    - cron: '0 12 * * *' # todo dia às 9h (horário de Brasília)
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: minerar
+  cancel-in-progress: false
+
+jobs:
+  minerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: |
+          npm ci
+          npx playwright-core install --with-deps chromium
+
+      - name: Minerar ofertas
+        run: node minerar.mjs ${{ inputs.modo == 'completa' && 'completo' || '' }}
+
+      - name: Salvar histórico de crescimento
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/historico.json
+          git diff --cached --quiet || git commit -m "Histórico $(date +%F)"
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
