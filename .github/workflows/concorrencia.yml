@@ -1,0 +1,35 @@
+name: Analisar concorrência
+run-name: Concorrência ${{ inputs.id }}
+on:
+  workflow_dispatch:
+    inputs:
+      id: {type: string, required: true}
+      paises: {type: string, default: 'US,MX,ES'}
+      termos: {type: string, default: ''}
+permissions:
+  contents: write
+concurrency:
+  group: minerar
+  cancel-in-progress: false
+jobs:
+  concorrencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ID: ${{ inputs.id }}
+      PAISES: ${{ inputs.paises }}
+      TERMOS: ${{ inputs.termos }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - name: Preparar navegador
+        run: |
+          npm ci
+          npx playwright-core install --with-deps chromium
+          bash scripts/restaurar-site.sh
+      - name: Buscar ofertas equivalentes
+        run: node concorrencia.mjs
+      - name: Publicar
+        run: bash scripts/publicar.sh "Concorrência ${{ inputs.id }}"

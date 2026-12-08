@@ -1,0 +1,15 @@
+name = "minerador-painel"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+REPO = "felipebeltraomkt-rgb/ofertas-escaladas"
+ALLOWED_LOGINS = "felipebeltraomkt-rgb"
+ORIGIN = "https://felipebeltraomkt-rgb.github.io"
+
+# Limite de requisições por login: 20 ações por minuto
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }

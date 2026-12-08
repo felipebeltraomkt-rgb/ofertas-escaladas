@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Minerador de Infoprodutos Low Ticket</title>
+<style>
+:root{--bg:#0b0d12;--bg2:#11141b;--card:#161a23;--card2:#1c2130;--line:#262c3b;--tx:#e8ebf2;--mut:#8b93a7;--pri:#7c5cff;--pri2:#9d85ff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--info:#38bdf8;--r:12px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--pri2);text-decoration:none}a:hover{text-decoration:underline}
+button,select,input,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+nav.menu{background:var(--bg2);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{font-weight:800;font-size:15px;padding:4px 10px 16px;letter-spacing:.2px}.logo small{display:block;color:var(--mut);font-weight:500;font-size:11px}
+.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--mut);text-align:left}
+.menu button:hover{background:var(--card);color:var(--tx)}.menu button.on{background:var(--card2);color:var(--tx);font-weight:600}
+.menu .cnt{font-size:11px;background:var(--card);border-radius:20px;padding:1px 7px;color:var(--mut)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:10px 6px}
+main{padding:20px 26px 60px;min-width:0}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:20px;margin:0}.top .sub{color:var(--mut);font-size:12px}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--pri)}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}.btn.pri:hover{background:var(--pri2)}
+.btn.sm{padding:4px 9px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.bad{border-color:#5b2330;color:#fca5a5}
+.status{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;font-size:12px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}.dot.ok{background:var(--ok)}.dot.run{background:var(--warn);animation:pulse 1s infinite}.dot.bad{background:var(--bad)}
+@keyframes pulse{50%{opacity:.3}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.kpi b{display:block;font-size:22px}.kpi span{color:var(--mut);font-size:12px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.filtros select,.filtros input,.campo{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;max-width:220px}
+.filtros label{display:flex;gap:5px;align-items:center;color:var(--mut);font-size:12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.card .lp{position:relative;height:170px;background:#0e1118 center top/cover no-repeat;border-bottom:1px solid var(--line);cursor:pointer}
+.card .lp .score{position:absolute;right:10px;top:10px;background:rgba(10,12,18,.88);border:1px solid var(--line);border-radius:10px;padding:4px 9px;font-weight:800;font-size:16px;cursor:help}
+.card .lp .score small{font-weight:500;color:var(--mut);font-size:10px;display:block;text-align:center}
+.card .lp .tags{position:absolute;left:10px;top:10px;display:flex;gap:5px;flex-wrap:wrap;max-width:70%}
+.tag{display:inline-block;font-size:11px;border-radius:20px;padding:2px 8px;background:var(--card2);border:1px solid var(--line);color:var(--tx);white-space:nowrap}
+.tag.vsl{background:#3b1d6e;border-color:#5b34a6}.tag.ok{background:#0f3321;border-color:#1f6b43}.tag.warn{background:#3a2a07;border-color:#7a5a10}.tag.bad{background:#3a0f14;border-color:#7a1d28}.tag.info{background:#0b2a3a;border-color:#155e80}
+.card .corpo{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{margin:0;font-size:15px;line-height:1.3}.card .meta{color:var(--mut);font-size:12px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nums div{background:var(--bg2);border-radius:8px;padding:6px 8px}.nums b{display:block;font-size:15px}.nums span{font-size:10.5px;color:var(--mut)}
+.acoes{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line)}
+.vazio{background:var(--card);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px}th{color:var(--mut);font-weight:600;font-size:12px;background:var(--bg2)}
+.painel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.painel h2{margin:0 0 10px;font-size:15px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.duas{grid-template-columns:1fr}}
+.passos{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.passo{display:flex;gap:10px;align-items:center;color:var(--mut)}.passo.feito{color:var(--tx)}.passo.agora{color:var(--warn);font-weight:600}.passo.erro{color:var(--bad)}
+.log{background:#07080c;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:420px;overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace}
+.log div{white-space:pre-wrap}.log .descarte{color:#fca5a5}.log .aprovada{color:#86efac}.log .erro{color:#f87171;font-weight:600}.log .etapa{color:#c4b5fd;font-weight:600}.log .pendente{color:#fcd34d}.log .vsl{color:#d8b4fe}.log .escala{color:#7dd3fc}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;cursor:pointer;font-size:12px}
+.chips input{margin:0 5px 0 0;vertical-align:middle}
+.barra{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}.barra i{display:block;height:100%;background:var(--pri)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:30px 12px}
+.modal.on{display:flex}.modal .caixa{background:var(--bg2);border:1px solid var(--line);border-radius:14px;max-width:1000px;width:100%;padding:20px;position:relative}
+.modal .fechar{position:absolute;right:14px;top:12px}
+.criativos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.criativo{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.criativo img{width:100%;height:200px;object-fit:cover;background:#000;display:block}.criativo .noimg{height:200px;display:flex;align-items:center;justify-content:center;color:var(--mut);background:#0e1118}
+.criativo p{margin:8px;max-height:96px;overflow:auto;color:#cfd4df}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;z-index:60;display:none;max-width:420px}
+.toast.on{display:block}
+.partes div{display:grid;grid-template-columns:170px 1fr 60px;gap:8px;align-items:center;margin:5px 0;font-size:12px}.partes small{grid-column:1/-1;color:var(--mut);margin-top:-3px}
+.aviso{background:#2a2108;border:1px solid #6b5212;color:#fde68a;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px}
+.erro-box{background:#2b0f14;border:1px solid #7a1d28;color:#fecaca;border-radius:10px;padding:10px 12px;margin-bottom:14px}
+@media(max-width:800px){.app{grid-template-columns:1fr}nav.menu{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}.menu button{width:auto}.logo,.menu hr{display:none}main{padding:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="menu" id="menu"></nav>
+  <main>
+    <div class="top">
+      <div><h1 id="titulo">Visão geral</h1><div class="sub" id="subtitulo"></div></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="status" id="status"><span class="dot"></span><span>Carregando…</span></div>
+        <button class="btn pri" id="btnAtualizar">Atualizar ofertas</button>
+      </div>
+    </div>
+    <div id="conteudo"></div>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="caixa"><button class="btn sm fechar" onclick="fecharModal()">Fechar ✕</button><div id="modalCorpo"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { calcularScore, PESOS_PADRAO, FAIXAS_DURACAO as FAIXAS_DUR, faixaDuracao } from './score.mjs';
+
+// Endereço do backend (Cloudflare Worker). As credenciais do GitHub ficam SÓ no servidor.
+const BACKEND = '__BACKEND__'.startsWith('__') ? '' : '__BACKEND__';
+
+const S = { aba: 'visao', dados: null, exec: [], conc: {}, fb: { descartes: [], monitoradas: [], favoritas: [] }, cfg: {}, eu: null, status: null, filtros: {}, carregadoEm: null };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const url = (u) => (/^https?:\/\//i.test(u || '') ? esc(u) : '#');
+const num = (n) => (n == null ? '—' : Number(n).toLocaleString('pt-BR'));
+const data = (d) => (d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—');
+const dia = (d) => (d ? new Date(d).toLocaleDateString('pt-BR') : '—');
+const ago = (d) => { if (!d) return '—'; const m = (Date.now() - new Date(d)) / 6e4; return m < 60 ? `há ${Math.round(m)} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`; };
+const moeda = (p) => (p ? `${{ BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£' }[p.moeda] || p.moeda} ${Number(p.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'Preço não identificado');
+const durTxt = (s) => (s ? (s >= 3600 ? `${Math.floor(s / 3600)}h${String(Math.round((s % 3600) / 60)).padStart(2, '0')}` : `${Math.round(s / 60)} min`) : 'duração não identificada');
+function toast(msg, ms = 5000) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
+window.fecharModal = () => $('#modal').classList.remove('on');
+const modal = (html) => { $('#modalCorpo').innerHTML = html; $('#modal').classList.add('on'); };
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') fecharModal(); });
+
+// ---------- Dados (sempre reais: o que o minerador publicou) ----------
+async function lerJson(n, padrao) { try { const r = await fetch(`data/${n}?t=${Date.now()}`, { cache: 'no-store' }); return r.ok ? await r.json() : padrao; } catch (e) { return padrao; } }
+async function carregar() {
+  const [d, ex, conc, fb, cfg] = await Promise.all([lerJson('ofertas.json', null), lerJson('execucoes.json', []), lerJson('concorrencia.json', {}), lerJson('feedback.json', {}), lerJson('config.json', {})]);
+  S.dados = d || { ofertas: [], pendentes: [], quase: [], descartadas: [] };
+  S.exec = ex; S.conc = conc; S.fb = { descartes: [], monitoradas: [], favoritas: [], ...fb }; S.cfg = cfg;
+  aplicarLocais();
+  S.carregadoEm = S.dados.atualizadoEm;
+  render();
+}
+const pesos = () => ({ ...PESOS_PADRAO, ...(S.cfg.pesos || {}) });
+function prep(o) {
+  o.concorrencia = S.conc[o.id] || o.concorrencia || null;
+  o.si = calcularScore(o, pesos());
+  return o;
+}
+// Ações feitas agora ficam visíveis já, enquanto o servidor publica (≈1 min)
+const LOCAL = { acoes: [] };
+function aplicarLocais() {
+  for (const a of LOCAL.acoes) aplicarAcaoLocal(a, false);
+}
+function aplicarAcaoLocal({ tipo, chave, motivo }, guardar = true) {
+  const d = S.dados, fb = S.fb, tira = (l) => (l || []).filter((x) => x.chave !== chave);
+  const o = [...d.ofertas, ...(d.pendentes || [])].find((x) => x.chave === chave);
+  if (tipo === 'descartar') { d.ofertas = tira(d.ofertas); d.pendentes = tira(d.pendentes); if (o && !(d.descartadas || []).find((x) => x.chave === chave)) (d.descartadas ||= []).unshift({ ...o, descarteMotivo: motivo, descarteData: new Date().toISOString() }); fb.descartes = [...tira(fb.descartes), { chave, motivo }]; }
+  if (tipo === 'restaurar') { const x = (d.descartadas || []).find((y) => y.chave === chave); d.descartadas = tira(d.descartadas); if (x && !d.ofertas.find((y) => y.chave === chave)) d.ofertas.push(x); fb.descartes = tira(fb.descartes); }
+  if (tipo === 'monitorar') fb.monitoradas = [...tira(fb.monitoradas), { chave }];
+  if (tipo === 'desmonitorar') fb.monitoradas = tira(fb.monitoradas);
+  if (tipo === 'favoritar') fb.favoritas = [...tira(fb.favoritas), { chave }];
+  if (tipo === 'desfavoritar') fb.favoritas = tira(fb.favoritas);
+  if (guardar) LOCAL.acoes.push({ tipo, chave, motivo });
+}
+const monit = (c) => S.fb.monitoradas.some((x) => x.chave === c);
+const fav = (c) => S.fb.favoritas.some((x) => x.chave === c);
+
+// ---------- Backend ----------
+async function api(caminho, corpo) {
+  if (!BACKEND) throw new Error('O servidor do painel ainda não foi conectado.');
+  const r = await fetch(BACKEND + caminho, { method: corpo ? 'POST' : 'GET', credentials: 'include', headers: corpo ? { 'content-type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { S.eu = null; renderStatus(); throw new Error('Entre com sua conta para usar este botão.'); }
+  if (!r.ok) throw new Error(j.erro || `Erro ${r.status}`);
+  return j;
+}
+const entrar = () => { location.href = `${BACKEND}/auth/entrar?volta=${encodeURIComponent(location.href)}`; };
+window.entrar = entrar;
+async function acao(tipo, chave, motivo = '') {
+  try {
+    await api('/api/acao', { tipo, chave, motivo });
+    aplicarAcaoLocal({ tipo, chave, motivo }); render();
+    toast(`${{ descartar: 'Descartada', restaurar: 'Restaurada', monitorar: 'Monitorando', desmonitorar: 'Monitoramento removido', favoritar: 'Salva nos favoritos', desfavoritar: 'Removida dos favoritos' }[tipo] || 'Feito'}. Gravando no banco…`);
+  } catch (e) { toast('⚠️ ' + esc(e.message), 8000); }
+}
+window.acao = acao;
+
+// ---------- Progresso real da mineração ----------
+const PASSOS = ['Iniciando mineração', 'Buscando novos anúncios', 'Identificando ofertas', 'Validando páginas de vendas', 'Eliminando ofertas irrelevantes', 'Analisando sinais de escala', 'Atualizando banco de dados', 'Mineração concluída'];
+let pollTimer = null;
+async function atualizarStatus() {
+  if (!BACKEND) { renderStatus(); return; }
+  try { S.status = await api('/api/status'); S.eu = S.status.login || null; } catch (e) { S.status = S.status || null; }
+  renderStatus();
+  const rodando = S.status?.atual && ['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(S.status.atual.status);
+  if (S.status?.atual?.status === 'completed' && S.status.atual.conclusao === 'success' && S.status.atual.fim && (!S.carregadoEm || new Date(S.status.atual.fim) > new Date(S.carregadoEm))) await esperarPublicacao();
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(atualizarStatus, rodando ? 6000 : 60000);
+  if (S.aba === 'minerar') renderAba();
+}
+let esperando = false;
+async function esperarPublicacao() {
+  if (esperando) return; esperando = true;
+  // o GitHub Pages leva ~1 min para publicar: lê de novo até os dados novos aparecerem
+  for (let i = 0; i < 20; i++) {
+    const d = await lerJson('ofertas.json', null);
+    if (d && d.atualizadoEm && d.atualizadoEm !== S.carregadoEm) { await carregar(); toast('✅ Ofertas atualizadas.'); break; }
+    await new Promise((r) => setTimeout(r, 15000));
+  }
+  esperando = false;
+}
+function proximaAuto() {
+  const h = S.cfg.intervaloHoras ?? 6;
+  if (!h) return null;
+  const ult = S.exec[0]?.inicio; if (!ult) return null;
+  return new Date(new Date(ult).getTime() + h * 36e5);
+}
+function renderStatus() {
+  const st = S.status, a = st?.atual, el = $('#status');
+  const ult = S.exec.find((e) => e.status === 'concluída');
+  let dot = 'ok', txt = ult ? `Última atualização ${ago(ult.fim)}` : 'Nenhuma mineração concluída ainda';
+  if (a && ['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(a.status)) { dot = 'run'; txt = `Minerando: ${esc(a.passoAtual || (a.status === 'queued' ? 'na fila' : 'Iniciando mineração'))}`; }
+  else if (S.exec[0]?.status === 'falhou') { dot = 'bad'; txt = `Última mineração falhou (${ago(S.exec[0].fim)}) · ofertas anteriores preservadas`; }
+  const prox = proximaAuto();
+  el.innerHTML = `<span class="dot ${dot}"></span><span>${txt}${prox ? ` · próxima automática ≈ ${data(prox)}` : (S.cfg.intervaloHoras === 0 ? ' · automática desligada' : '')}</span>${BACKEND && !S.eu ? ' · <a href="#" onclick="entrar();return false">Entrar</a>' : ''}`;
+  const b = $('#btnAtualizar');
+  b.disabled = dot === 'run';
+  b.textContent = dot === 'run' ? 'Minerando…' : 'Atualizar ofertas';
+}
+$('#btnAtualizar').onclick = () => minerar({});
+async function minerar(opcoes) {
+  if (!BACKEND) { toast('O botão será ativado assim que o servidor do painel for conectado. Enquanto isso, a mineração automática continua rodando no intervalo configurado.', 9000); return; }
+  if (!S.eu) { entrar(); return; }
+  const b = $('#btnAtualizar'); b.disabled = true; b.textContent = 'Iniciando…';
+  try {
+    const r = await api('/api/minerar', opcoes);
+    toast(r.mensagem || 'Mineração iniciada. Você pode acompanhar em "Minerar agora".');
+    S.aba = 'minerar'; render();
+    setTimeout(atualizarStatus, 4000);
+  } catch (e) { toast('⚠️ ' + esc(e.message), 9000); renderStatus(); }
+}
+
+// ---------- Menu ----------
+const ABAS = [
+  ['visao', 'Visão geral'], ['minerar', 'Minerar agora'], '-', ['escaladas', 'Ofertas escaladas'], ['vsl', 'Ofertas com VSL'], ['internacional', 'Oportunidades internacionais'],
+  ['criativos', 'Criativos'], ['ascensao', 'Em ascensão'], '-', ['monitoradas', 'Monitoradas'], ['favoritos', 'Favoritos'], ['pendentes', 'Pendentes de validação'],
+  ['quase', 'Quase passaram'], ['descartadas', 'Descartadas'], '-', ['historico', 'Histórico de minerações'], ['config', 'Configurações'],
+];
+function contagem(id) {
+  const d = S.dados; if (!d) return '';
+  const o = d.ofertas;
+  return { escaladas: o.length, vsl: o.filter((x) => x.vsl).length, internacional: o.filter((x) => x.concorrencia).length, ascensao: o.filter(ascendendo).length, monitoradas: o.filter((x) => monit(x.chave)).length, favoritos: o.filter((x) => fav(x.chave)).length, pendentes: (d.pendentes || []).length, quase: (d.quase || []).length, descartadas: (d.descartadas || []).length, historico: S.exec.length }[id] ?? '';
+}
+const ascendendo = (o) => o.tendencia === 'em ascensão' || (o.novos7d >= 3 && (o.hist || []).length < 2);
+function renderMenu() {
+  $('#menu').innerHTML = `<div class="logo">⛏️ Minerador<small>Infoprodutos low ticket com sinais de escala</small></div>` + ABAS.map((a) => a === '-' ? '<hr>' : `<button class="${S.aba === a[0] ? 'on' : ''}" data-aba="${a[0]}"><span>${a[1]}</span>${contagem(a[0]) !== '' ? `<span class="cnt">${contagem(a[0])}</span>` : ''}</button>`).join('');
+  $('#menu').querySelectorAll('button').forEach((b) => (b.onclick = () => { S.aba = b.dataset.aba; render(); window.scrollTo(0, 0); }));
+}
+
+// ---------- Card da oferta ----------
+function spark(h, w = 110, hgt = 28) {
+  const v = (h || []).filter((x) => x != null); if (v.length < 2) return '<span class="meta">sem histórico ainda</span>';
+  const mx = Math.max(...v), mn = Math.min(...v), sx = w / (v.length - 1);
+  const pts = v.map((x, i) => `${(i * sx).toFixed(1)},${(hgt - 3 - ((x - mn) / Math.max(1, mx - mn)) * (hgt - 6)).toFixed(1)}`).join(' ');
+  return `<svg width="${w}" height="${hgt}" viewBox="0 0 ${w} ${hgt}"><polyline fill="none" stroke="${v[v.length - 1] >= v[0] ? '#22c55e' : '#ef4444'}" stroke-width="2" points="${pts}"/></svg>`;
+}
+const corNivel = (n) => ({ 'Escala muito elevada': 'ok', 'Escala elevada': 'ok', 'Forte sinal de escala': 'info', 'Tração inicial': 'warn' }[n] || '');
+const ativosTxt = (o) => (o.ativos == null ? '—' : `${o.ativosAprox ? '~' : o.ativosMinimo ? '≥' : ''}${num(o.ativos)}`);
+function card(o, extra = '') {
+  const si = o.si, pais = (o.paises || []).join(', ');
+  const lib = o.bibliotecaOferta || o.anunciantes?.[0]?.link;
+  return `<div class="card">
+    <div class="lp" style="background-image:url('${o.print ? esc(o.print) : esc(o.og || '')}')" onclick="detalhe('${esc(o.chave)}')">
+      <div class="tags">${o.vsl ? `<span class="tag vsl">▶ VSL · ${durTxt(o.duracao)}</span>` : ''}<span class="tag">${esc(o.funil || 'Funil não identificado')}</span>${o.status === 'pendente' ? '<span class="tag warn">Pendente</span>' : ''}${o.status === 'pausada' ? '<span class="tag bad">Pausada</span>' : ''}</div>
+      <div class="score" title="${esc(si.partes.map((p) => `${p.nome}: ${p.pontos}/${p.max}`).join('\n'))}">${si.score}<small>${si.provisorio ? 'provisório' : esc(si.faixa)}</small></div>
+    </div>
+    <div class="corpo">
+      <h3>${esc(o.produto || o.titulo || o.chave)}</h3>
+      <div class="meta">${esc(o.nicho || 'Outros')} · ${esc(o.tipo || 'tipo não identificado')} · ${esc(pais)}${o.idiomaOferta ? ` · oferta em ${esc(o.idiomaOferta)}` : ''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${corNivel(o.nivel)}">${esc(o.nivel || 'Sem dados')}</span><span class="tag">${esc(moeda(o.preco))}</span>${o.plataforma ? `<span class="tag">${esc(o.plataforma)}</span>` : ''}${o.marcaPessoal ? '<span class="tag warn">Marca pessoal</span>' : ''}${o.tendencia && o.tendencia !== 'sem histórico' ? `<span class="tag ${o.tendencia === 'em ascensão' ? 'ok' : o.tendencia === 'em redução' ? 'bad' : ''}">${esc(o.tendencia)}</span>` : ''}</div>
+      <div class="nums">
+        <div><b>${ativosTxt(o)}</b><span>anúncios ativos</span></div>
+        <div><b>${num(o.criativosUnicos)}</b><span>criativos únicos</span></div>
+        <div><b>${o.diasMaisAntigo == null ? '—' : o.diasMaisAntigo + 'd'}</b><span>anúncio mais antigo</span></div>
+        <div><b>${num(o.novos7d)}</b><span>novos em 7 dias</span></div>
+        <div><b>${num(o.paginasAnunciando)}</b><span>páginas anunciando</span></div>
+        <div>${spark(o.hist)}<span>${o.delta != null ? (o.delta >= 0 ? '+' : '') + o.delta + ' desde a coleta anterior' : 'evolução'}</span></div>
+      </div>
+      <div class="meta">Verificada ${ago(o.verificadaEm)} · descoberta em ${dia(o.descobertaEm)}${o.anunciantes?.length ? ` · ${esc(o.anunciantes.map((a) => a.nome).filter(Boolean).slice(0, 2).join(', '))}` : ''}</div>
+      ${o.motivo && o.status === 'pendente' ? `<div class="meta" style="color:#fcd34d">Pendente: ${esc(o.motivo)}</div>` : ''}
+      ${extra}
+    </div>
+    <div class="acoes">
+      <a class="btn sm" href="${url(o.lp)}" target="_blank" rel="noopener">Abrir página</a>
+      ${lib ? `<a class="btn sm" href="${url(lib)}" target="_blank" rel="noopener">Biblioteca</a>` : ''}
+      <button class="btn sm" onclick="anuncios('${esc(o.chave)}')">Ver anúncios</button>
+      ${o.vsl ? `<a class="btn sm" href="${url(o.lp)}" target="_blank" rel="noopener">Ver VSL</a>` : ''}
+      ${o.checkout ? `<a class="btn sm" href="${url(o.checkout)}" target="_blank" rel="noopener">Checkout</a>` : ''}
+      <button class="btn sm" onclick="pedirConcorrencia('${esc(o.chave)}')">Analisar concorrência</button>
+      <button class="btn sm" onclick="acao('${fav(o.chave) ? 'desfavoritar' : 'favoritar'}','${esc(o.chave)}')">${fav(o.chave) ? '★ Salva' : '☆ Salvar'}</button>
+      <button class="btn sm" onclick="acao('${monit(o.chave) ? 'desmonitorar' : 'monitorar'}','${esc(o.chave)}')">${monit(o.chave) ? '👁 Monitorando' : 'Monitorar'}</button>
+      <button class="btn sm bad" onclick="descartar('${esc(o.chave)}')">Descartar</button>
+    </div>
+  </div>`;
+}
+const achar = (c) => [...S.dados.ofertas, ...(S.dados.pendentes || []), ...(S.dados.descartadas || [])].find((o) => o.chave === c);
+window.anuncios = (c) => {
+  const o = achar(c); if (!o) return;
+  modal(`<h2 style="margin-top:0">Anúncios: ${esc(o.produto)}</h2><p class="meta">Amostra real coletada na Biblioteca de Anúncios (${esc(o.termoMedicao ? `busca exata por "${o.termoMedicao}"` : 'página do anunciante')}). Cada card é um criativo único; "veiculações" = cópias do mesmo criativo.</p>
+  <div class="criativos">${(o.criativos || []).map((c) => `<div class="criativo">${c.img ? `<img src="${esc(c.img)}" loading="lazy">` : '<div class="noimg">sem miniatura</div>'}<div style="padding:6px 8px" class="meta">${c.video ? '🎬 vídeo' : '🖼 imagem'} · início ${dia(c.inicio)} · ${c.mult || 1} veiculação(ões)</div><p>${esc(c.texto)}</p><div style="padding:0 8px 8px"><a href="${url(c.link)}" target="_blank" rel="noopener">Abrir na Biblioteca</a></div></div>`).join('') || '<div class="vazio">Nenhum criativo salvo.</div>'}</div>
+  ${o.anunciantes?.length ? `<h3>Anunciantes</h3>${o.anunciantes.map((a) => `<a class="btn sm" href="${url(a.link)}" target="_blank" rel="noopener">${esc(a.nome || a.pageId)}</a>`).join(' ')}` : ''}`);
+};
+const MOTIVOS = ['Produto físico', 'Não é infoproduto', 'Dropshipping / loja', 'Marca grande / anunciante irrelevante', 'App ou serviço por assinatura', 'Não é low ticket', 'Oferta repetida', 'Não tenho interesse no nicho', 'Outro'];
+window.descartar = (c) => {
+  const o = achar(c);
+  modal(`<h2 style="margin-top:0">Descartar "${esc(o?.produto || c)}"</h2><p class="meta">O motivo ensina o minerador: produto físico, loja, marca, app etc. bloqueiam o site em mineradores futuros.</p>
+  <div class="chips">${MOTIVOS.map((m, i) => `<label><input type="radio" name="mot" value="${esc(m)}" ${i === 0 ? 'checked' : ''}>${esc(m)}</label>`).join('')}</div>
+  <p><input class="campo" id="motOutro" placeholder="Detalhe (opcional)" style="max-width:100%;width:100%"></p>
+  <button class="btn pri" id="confDesc">Descartar</button>`);
+  $('#confDesc').onclick = () => { const m = document.querySelector('input[name=mot]:checked').value; const det = $('#motOutro').value.trim(); fecharModal(); acao('descartar', c, det ? `${m}: ${det}` : m); };
+};
+window.pedirConcorrencia = (c) => {
+  const o = achar(c);
+  modal(`<h2 style="margin-top:0">Analisar concorrência: ${esc(o.produto)}</h2>
+  <p class="meta">Busca real na Biblioteca de Anúncios dos países escolhidos, valida as páginas encontradas e conta quantas ofertas equivalentes (infoprodutos) já estão anunciando. Sem termos, usa os termos equivalentes do nicho <b>${esc(o.nicho)}</b> no idioma de cada país.</p>
+  <p><b>Países</b></p><div class="chips">${['US', 'MX', 'AR', 'CO', 'CL', 'PE', 'ES', 'PT', 'GB', 'CA', 'AU', 'FR', 'DE', 'IT', 'BR'].filter((p) => !(o.paises || []).includes(p)).map((p) => `<label><input type="checkbox" name="pc" value="${p}" ${['US', 'MX', 'ES'].includes(p) ? 'checked' : ''}>${p}</label>`).join('')}</div>
+  <p><b>Termos de busca (opcional, separados por vírgula)</b><br><input class="campo" id="ct" style="max-width:100%;width:100%" placeholder="ex.: prayer for protection, oración de protección"></p>
+  <button class="btn pri" id="confConc">Iniciar análise</button>`);
+  $('#confConc').onclick = async () => {
+    const paises = [...document.querySelectorAll('input[name=pc]:checked')].map((x) => x.value).join(',');
+    fecharModal();
+    try { await api('/api/concorrencia', { id: o.id, paises, termos: $('#ct')?.value || '' }); toast('Análise de concorrência iniciada (≈10–20 min). O resultado aparece em "Oportunidades internacionais".', 9000); }
+    catch (e) { toast('⚠️ ' + esc(e.message), 8000); }
+  };
+};
+window.detalhe = (c) => {
+  const o = achar(c); if (!o) return;
+  const si = o.si || calcularScore(o, pesos());
+  const conc = o.concorrencia;
+  modal(`<div class="duas"><div>
+    <h2 style="margin-top:0">${esc(o.produto)}</h2><div class="meta">${esc(o.titulo)}</div>
+    ${o.print ? `<img src="${esc(o.print)}" style="width:100%;border-radius:10px;border:1px solid var(--line);margin:10px 0">` : ''}
+    <table>
+      ${[['Status', o.status], ['Nicho', o.nicho], ['Tipo de produto', o.tipo], ['Funil', o.funil], ['VSL', o.vsl ? `Sim · ${esc(o.player || 'player não identificado')} · ${durTxt(o.duracao)}` : 'Não identificada'],
+        ['Preço principal', `${moeda(o.preco)}${o.preco?.fonte ? ` (lido no ${esc(o.preco.fonte)}, confiança ${esc(o.preco.confianca)})` : ''}`], ['Plataforma de checkout', o.plataforma || '—'],
+        ['Países', (o.paises || []).join(', ')], ['Idioma do anúncio / da oferta', `${o.idiomaAnuncio || '—'} / ${o.idiomaOferta || '—'}`],
+        ['Anúncios ativos', `${ativosTxt(o)} ${o.ativosMinimo ? '(mínimo observado na amostra)' : o.ativosAprox ? '(total da Biblioteca)' : ''}`], ['Nível de escala', o.nivel],
+        ['Criativos únicos / textos diferentes', `${num(o.criativosUnicos)} / ${num(o.textosDiferentes)}`], ['Anúncio ativo mais antigo', o.maisAntigo ? `${dia(o.maisAntigo)} (${o.diasMaisAntigo} dias)` : '—'],
+        ['Novos em 7 / 30 dias', `${num(o.novos7d)} / ${num(o.novos30d)}`], ['Ativos há +7 / +14 / +30 dias', `${num(o.ativos7d)} / ${num(o.ativos14d)} / ${num(o.ativos30d)}`],
+        ['Páginas anunciando', num(o.paginasAnunciando)], ['Tendência', o.tendencia], ['Depende de marca pessoal', o.marcaPessoal ? 'Sim' : 'Não'],
+        ['Medição', o.termoMedicao ? `busca exata por "${esc(o.termoMedicao)}"` : 'anúncios vistos na página do anunciante'], ['Descoberta / última verificação', `${data(o.descobertaEm)} / ${data(o.verificadaEm)}`],
+      ].map(([k, v]) => `<tr><th style="width:42%">${k}</th><td>${typeof v === 'string' && !v.includes('<') ? esc(v) : v ?? '—'}</td></tr>`).join('')}
+    </table>
+    ${o.sinais?.length ? `<p class="meta"><b>Evidências da validação:</b> ${esc(o.sinais.join(' · '))}</p>` : ''}
+    ${o.resumo ? `<p class="meta"><b>Trecho da página:</b> ${esc(o.resumo)}</p>` : ''}
+  </div><div>
+    <div class="painel"><h2>Opportunity Score: ${si.score}/100 · ${esc(si.faixa)}${si.provisorio ? ' (provisório)' : ''}</h2>
+      <p class="meta">Heurística de inteligência de mercado, não probabilidade de lucro.${si.provisorio ? ` Faltam dados: ${esc(si.faltando.join(', '))}.` : ''}</p>
+      <div class="partes">${si.partes.map((p) => `<div><span>${esc(p.nome)}</span><div class="barra"><i style="width:${(p.pontos / Math.max(1, p.max)) * 100}%"></i></div><b>${p.pontos}/${p.max}</b><small>${esc(p.motivo)}</small></div>`).join('')}</div>
+    </div>
+    <div class="painel"><h2>Histórico de anúncios ativos</h2>${grafico(o)}</div>
+    <div class="painel"><h2>Concorrência internacional</h2>${conc ? concTabela(conc) : '<p class="meta">Ainda não analisada.</p>'}<button class="btn sm" onclick="pedirConcorrencia('${esc(o.chave)}')">Analisar concorrência</button></div>
+  </div></div>`);
+};
+function grafico(o) {
+  const v = o.hist || [], d = o.datas || [];
+  if (v.length < 2) return '<p class="meta">O histórico começa a aparecer a partir da segunda coleta desta oferta.</p>';
+  const W = 440, H = 150, mx = Math.max(...v, 1), sx = (W - 40) / (v.length - 1);
+  const pts = v.map((x, i) => [30 + i * sx, H - 20 - (x / mx) * (H - 35)]);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%"><line x1="30" y1="${H - 20}" x2="${W}" y2="${H - 20}" stroke="#262c3b"/><text x="0" y="16" fill="#8b93a7" font-size="10">${mx}</text>
+  <polyline fill="none" stroke="#7c5cff" stroke-width="2.5" points="${pts.map((p) => p.join(',')).join(' ')}"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#9d85ff"><title>${esc(d[i])}: ${v[i]}</title></circle>`).join('')}
+  <text x="30" y="${H - 4}" fill="#8b93a7" font-size="10">${esc(d[0] || '')}</text><text x="${W - 60}" y="${H - 4}" fill="#8b93a7" font-size="10">${esc(d[d.length - 1] || '')}</text></svg>`;
+}
+function concTabela(c) {
+  return `<p class="meta">Analisado em ${data(c.data)} · resumo: <b>${esc(c.resumo)}</b>${c.melhorPais ? ` · melhor país: <b>${esc(c.melhorPais)}</b>` : ''}</p>
+  <table><tr><th>País</th><th>Termos buscados</th><th>Equivalentes</th><th>Nível</th></tr>${(c.paises || []).map((p) => `<tr><td>${esc(p.nome)}</td><td>${(p.buscas || []).map((b) => `<a href="${url(b.link)}" target="_blank" rel="noopener">${esc(b.q)}</a> (${b.anuncios})`).join('<br>') || esc(p.obs || '—')}</td><td>${p.equivalentes ?? '—'}${(p.ofertas || []).filter((x) => x.status === 'infoproduto').slice(0, 4).map((x) => `<br><a href="${url(x.lp)}" target="_blank" rel="noopener">${esc((x.titulo || x.chave).slice(0, 40))}</a> · ${x.anuncios} anúncios`).join('')}</td><td>${esc(p.nivel)}</td></tr>`).join('')}</table>`;
+}
+
+// ---------- Filtros ----------
+function filtrar(lista, base = {}) {
+  const f = { ...base, ...S.filtros };
+  let l = lista.map(prep);
+  if (f.q) { const q = f.q.toLowerCase(); l = l.filter((o) => [o.produto, o.titulo, o.chave, o.nicho, ...(o.anunciantes || []).map((a) => a.nome)].join(' ').toLowerCase().includes(q)); }
+  if (f.pais) l = l.filter((o) => (o.paises || []).includes(f.pais));
+  if (f.nicho) l = l.filter((o) => o.nicho === f.nicho);
+  if (f.funil) l = l.filter((o) => o.funil === f.funil);
+  if (f.tipo) l = l.filter((o) => o.tipo === f.tipo);
+  if (f.vsl) l = l.filter((o) => o.vsl);
+  if (f.dur) l = l.filter((o) => faixaDuracao(o.duracao) === f.dur);
+  if (f.nivel) l = l.filter((o) => o.nivel === f.nivel);
+  if (f.tend) l = l.filter((o) => o.tendencia === f.tend);
+  if (f.semMarca) l = l.filter((o) => !o.marcaPessoal);
+  if (f.min) l = l.filter((o) => (o.ativos || 0) >= +f.min);
+  if (f.pmax) l = l.filter((o) => o.preco && o.preco.valor <= +f.pmax);
+  if (f.scoreMin) l = l.filter((o) => o.si.score >= +f.scoreMin);
+  const ord = { score: (a, b) => b.si.score - a.si.score, ativos: (a, b) => (b.ativos || 0) - (a.ativos || 0), novos: (a, b) => (b.novos7d || 0) - (a.novos7d || 0), recentes: (a, b) => new Date(b.descobertaEm) - new Date(a.descobertaEm), antigos: (a, b) => (b.diasMaisAntigo || 0) - (a.diasMaisAntigo || 0), preco: (a, b) => (a.preco?.valor ?? 1e9) - (b.preco?.valor ?? 1e9) }[f.ord || 'score'];
+  return l.sort(ord);
+}
+function barraFiltros(lista, opc = {}) {
+  const uniq = (k) => [...new Set(lista.flatMap((o) => (Array.isArray(o[k]) ? o[k] : [o[k]])).filter(Boolean))].sort();
+  const f = S.filtros, sel = (k, rot, ops) => `<select data-f="${k}"><option value="">${rot}</option>${ops.map((o) => `<option ${f[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  return `<div class="filtros">
+    <input data-f="q" placeholder="Buscar produto, anunciante…" value="${esc(f.q || '')}">
+    ${sel('pais', 'Todos os países', uniq('paises'))}${sel('nicho', 'Todos os nichos', uniq('nicho'))}${sel('funil', 'Todos os funis', uniq('funil'))}${sel('tipo', 'Todos os tipos', uniq('tipo'))}
+    ${sel('nivel', 'Qualquer escala', ['Escala muito elevada', 'Escala elevada', 'Forte sinal de escala', 'Tração inicial', 'Em teste'])}
+    ${sel('tend', 'Qualquer tendência', ['em ascensão', 'estável', 'em redução', 'sem histórico'])}
+    <select data-f="dur"><option value="">Duração da VSL</option>${Object.keys(FAIXAS_DUR).map((k) => `<option value="${k}" ${f.dur === k ? 'selected' : ''}>${k} min</option>`).join('')}<option value="nd" ${f.dur === 'nd' ? 'selected' : ''}>Não identificada</option></select>
+    <input data-f="min" type="number" min="0" placeholder="Mín. anúncios" style="width:110px" value="${esc(f.min || '')}">
+    <input data-f="pmax" type="number" min="0" placeholder="Preço máx." style="width:100px" value="${esc(f.pmax || '')}">
+    <input data-f="scoreMin" type="number" min="0" max="100" placeholder="Score mín." style="width:95px" value="${esc(f.scoreMin || '')}">
+    ${opc.semVsl ? '' : `<label><input type="checkbox" data-f="vsl" ${f.vsl ? 'checked' : ''}>Somente com VSL</label>`}
+    <label><input type="checkbox" data-f="semMarca" ${f.semMarca ? 'checked' : ''}>Sem marca pessoal</label>
+    <select data-f="ord">${[['score', 'Maior score'], ['ativos', 'Mais anúncios'], ['novos', 'Mais novos em 7d'], ['recentes', 'Descobertas recentes'], ['antigos', 'Mais longevas'], ['preco', 'Menor preço']].map(([v, t]) => `<option value="${v}" ${f.ord === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <button class="btn sm" data-limpar>Limpar</button>
+  </div>`;
+}
+function ligarFiltros() {
+  document.querySelectorAll('[data-f]').forEach((el) => {
+    const ev = el.tagName === 'INPUT' && el.type !== 'checkbox' ? 'input' : 'change';
+    el.addEventListener(ev, () => { S.filtros[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; clearTimeout(ligarFiltros._t); ligarFiltros._t = setTimeout(() => { const foco = el.dataset.f; renderAba(); const n = document.querySelector(`[data-f="${foco}"]`); if (n && n.type !== 'checkbox' && n.tagName === 'INPUT') { n.focus(); n.setSelectionRange?.(n.value.length, n.value.length); } }, el.tagName === 'INPUT' && el.type !== 'checkbox' ? 300 : 0); });
+  });
+  document.querySelector('[data-limpar]')?.addEventListener('click', () => { S.filtros = {}; renderAba(); });
+}
+function lista(base, vazio, opc = {}) {
+  const todas = base;
+  const l = filtrar(todas, opc.base);
+  return barraFiltros(todas, opc) + `<div class="meta" style="margin-bottom:10px">${l.length} de ${todas.length} ofertas</div>` + (l.length ? `<div class="grade">${l.map((o) => card(o, opc.extra ? opc.extra(o) : '')).join('')}</div>` : `<div class="vazio">${vazio}</div>`);
+}
+
+// ---------- Abas ----------
+function avisoDados() {
+  const d = S.dados;
+  if (!d.atualizadoEm) return '<div class="aviso">Ainda não há dados da nova versão do minerador. A primeira mineração preenche este painel com ofertas reais (nada aqui é simulado).</div>';
+  return '';
+}
+const ABA = {
+  visao() {
+    const d = S.dados, o = d.ofertas.map(prep), ex = S.exec[0];
+    const novas7 = o.filter((x) => (Date.now() - new Date(x.descobertaEm)) / 864e5 <= 7).length;
+    const media = o.length ? Math.round(o.reduce((s, x) => s + x.si.score, 0) / o.length) : 0;
+    const k = [
+      [o.length, 'ofertas escaladas ativas'], [o.filter((x) => x.vsl).length, 'com VSL'], [novas7, 'novas nos últimos 7 dias'], [o.filter(ascendendo).length, 'em ascensão'],
+      [o.filter((x) => (x.ativos || 0) >= 30).length, 'com 30+ anúncios'], [media, 'score médio'], [(d.pendentes || []).length, 'pendentes de validação'], [ex?.descartadas ?? '—', 'descartadas na última mineração'],
+    ];
+    const porNicho = {}; o.forEach((x) => (porNicho[x.nicho] = (porNicho[x.nicho] || 0) + 1));
+    const porPais = {}; o.forEach((x) => (x.paises || []).forEach((p) => (porPais[p] = (porPais[p] || 0) + 1)));
+    const barras = (obj) => { const m = Math.max(1, ...Object.values(obj)); return Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([n, v]) => `<div style="display:grid;grid-template-columns:180px 1fr 30px;gap:8px;align-items:center;margin:5px 0;font-size:12px"><span>${esc(n)}</span><div class="barra"><i style="width:${(v / m) * 100}%"></i></div><b>${v}</b></div>`).join('') || '<p class="meta">Sem dados.</p>'; };
+    const top = o.sort((a, b) => b.si.score - a.si.score).slice(0, 6);
+    return avisoDados() + `<div class="kpis">${k.map(([v, t]) => `<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join('')}</div>
+      <div class="duas"><div class="painel"><h2>Ofertas por nicho</h2>${barras(porNicho)}</div><div class="painel"><h2>Ofertas por país</h2>${barras(porPais)}
+      <h2 style="margin-top:16px">Última mineração</h2>${ex ? `<p class="meta">${data(ex.inicio)} · ${esc(ex.gatilho)} · ${esc(ex.status)} · ${ex.minutos} min · ${esc((ex.paises || []).join(', '))}<br>${ex.status === 'falhou' ? `<span style="color:#fca5a5">${esc(ex.erro)}</span>` : `${num(ex.buscas)} buscas · ${num(ex.anunciantes)} anunciantes · ${num(ex.novasAprovadas)} novas · ${num(ex.atualizadas)} atualizadas · ${num(ex.descartadas)} descartadas · ${num(ex.pendentes)} pendentes`}</p>` : '<p class="meta">Nenhuma ainda.</p>'}</div></div>
+      <h2 style="font-size:15px">Maiores scores</h2>${top.length ? `<div class="grade">${top.map((x) => card(x)).join('')}</div>` : '<div class="vazio">Nenhuma oferta aprovada ainda.</div>'}`;
+  },
+  minerar() {
+    const st = S.status, a = st?.atual, cfg = S.cfg;
+    const rodando = a && ['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(a.status);
+    const passos = a?.passos || [];
+    const estado = (nome) => { const p = passos.find((x) => x.nome === nome); if (!p) return ''; if (p.conclusao === 'success') return 'feito'; if (p.conclusao === 'failure') return 'erro'; if (p.status === 'in_progress') return 'agora'; if (p.conclusao === 'skipped') return 'pulado'; return ''; };
+    const icone = { feito: '✅', agora: '⏳', erro: '❌', pulado: '⏭' };
+    const ex = S.exec[0];
+    const grupos = { 'Brasil': ['BR'], 'LATAM': ['MX', 'AR', 'CO', 'CL', 'PE', 'EC'], 'Estados Unidos': ['US'], 'Europa e outros': ['CA', 'GB', 'AU', 'ES', 'PT', 'FR', 'DE', 'IT'] };
+    const nichos = ['Religião e espiritualidade', 'Catolicismo', 'Cristianismo evangélico', 'Estudos bíblicos', 'Desenvolvimento pessoal', 'Relacionamentos', 'Psicologia', 'Saúde e bem-estar', 'Emagrecimento', 'Alimentação e receitas', 'Educação', 'Medicina, enfermagem e fisioterapia', 'Concursos públicos', 'Produtividade', 'Finanças pessoais', 'Empreendedorismo', 'Artesanato', 'Música', 'Beleza', 'Maternidade e educação infantil', 'Pets', 'Hobbies'];
+    return `<div class="duas"><div class="painel"><h2>Nova mineração</h2>
+      <p class="meta">Busca anúncios reais na Biblioteca de Anúncios, agrupa por oferta, valida cada página de vendas e mede a escala de cada oferta. Leva de 30 min a 2 h. Sem opções marcadas, usa as das Configurações.</p>
+      <p><b>Países</b></p><div class="chips">${Object.entries(grupos).map(([g, ps]) => `<label title="${ps.join(', ')}"><input type="checkbox" name="mp" value="${g}">${g}</label>`).join('')}</div>
+      <p><b>Nichos</b> <span class="meta">(nenhum = todos)</span></p><div class="chips">${nichos.map((n) => `<label><input type="checkbox" name="mn" value="${esc(n)}">${esc(n)}</label>`).join('')}</div>
+      <p><b>Termos personalizados</b> <span class="meta">(opcional, separados por vírgula)</span><br><input class="campo" id="mt" style="max-width:100%;width:100%" placeholder="ex.: oração da madrugada, salmo 91"></p>
+      <p><label><input type="radio" name="mm" value="rapida" checked> Rápida</label> &nbsp; <label><input type="radio" name="mm" value="completa"> Completa (mais buscas, mais lenta)</label></p>
+      <button class="btn pri" id="btnMinerar" ${rodando ? 'disabled' : ''}>${rodando ? 'Mineração em andamento…' : 'Minerar agora'}</button>
+      ${!BACKEND ? '<p class="aviso" style="margin-top:12px">O botão será ativado quando o servidor do painel for conectado. A mineração automática já funciona sem ele.</p>' : ''}
+    </div><div class="painel"><h2>Progresso ${rodando ? '(ao vivo)' : a ? '(última execução)' : ''}</h2>
+      ${a ? `<p class="meta">${a.gatilho === 'schedule' ? 'Automática' : 'Manual'} · iniciada ${data(a.inicio)}${a.fim && !rodando ? ` · terminou ${data(a.fim)}` : ''} · <a href="${url(a.link)}" target="_blank" rel="noopener">detalhes técnicos</a></p>
+      <div class="passos">${PASSOS.map((p) => { const e = estado(p); return `<div class="passo ${e}">${icone[e] || '○'} ${p}</div>`; }).join('')}</div>
+      ${a.status === 'queued' ? '<p class="meta">Na fila: começa assim que a execução anterior terminar.</p>' : ''}
+      ${!rodando && a.conclusao === 'failure' ? '<div class="erro-box">A mineração falhou. As ofertas anteriores foram preservadas. O motivo real está no histórico abaixo.</div>' : ''}` : '<p class="meta">Nenhuma mineração em andamento.</p>'}
+      <p class="meta">O registro detalhado (buscas, descartes, aprovações) é gravado ao final de cada etapa e aparece abaixo quando a mineração termina.</p>
+    </div></div>
+    <div class="painel"><h2>Registro da última mineração ${ex ? `(${data(ex.inicio)} · ${esc(ex.status)})` : ''}</h2>${ex?.erro ? `<div class="erro-box">${esc(ex.erro)}</div>` : ''}${ex ? `<div class="log">${(ex.eventos || []).map((e) => `<div class="${esc(e.tipo)}">${new Date(e.t).toLocaleTimeString('pt-BR')}  ${esc(e.msg)}</div>`).join('')}</div>` : '<p class="meta">Sem registros ainda.</p>'}</div>`;
+  },
+  escaladas() { return avisoDados() + lista(S.dados.ofertas, 'Nenhuma oferta aprovada com esses filtros.'); },
+  vsl() { return lista(S.dados.ofertas.filter((o) => o.vsl), 'Nenhuma oferta com VSL identificada com esses filtros.', { semVsl: true }); },
+  ascensao() { return `<p class="meta">Ofertas com aumento de anúncios ativos nas últimas coletas, ou com 3+ criativos novos em 7 dias quando ainda não há histórico.</p>` + lista(S.dados.ofertas.filter(ascendendo), 'Nenhuma oferta em ascensão detectada ainda (o histórico cresce a cada mineração).'); },
+  monitoradas() { return lista(S.dados.ofertas.filter((o) => monit(o.chave)), 'Você ainda não monitora nenhuma oferta. Use "Monitorar" no card: ela é remedida a cada mineração.'); },
+  favoritos() { return lista(S.dados.ofertas.filter((o) => fav(o.chave)), 'Nenhuma oferta salva.'); },
+  internacional() {
+    const com = S.dados.ofertas.filter((o) => S.conc[o.id] || o.concorrencia).map(prep);
+    return `<p class="meta">Resultado de buscas reais em outros países: palavras usadas, país e data ficam registrados. "Nenhuma oferta equivalente encontrada na busca" significa só isso: não foi encontrada com aqueles termos naquela data.</p>` +
+      (com.length ? com.map((o) => `<div class="painel"><h2>${esc(o.produto)} <span class="meta">(${esc((o.paises || []).join(', '))} · score ${o.si.score})</span></h2>${concTabela(o.concorrencia)}<p><button class="btn sm" onclick="detalhe('${esc(o.chave)}')">Ver oferta</button> <button class="btn sm" onclick="pedirConcorrencia('${esc(o.chave)}')">Analisar de novo</button></p></div>`).join('') : '<div class="vazio">Nenhuma análise feita ainda. Clique em "Analisar concorrência" no card de uma oferta.</div>');
+  },
+  criativos() {
+    const l = filtrar(S.dados.ofertas).flatMap((o) => (o.criativos || []).map((c) => ({ ...c, o })));
+    return barraFiltros(S.dados.ofertas) + `<div class="meta" style="margin-bottom:10px">${l.length} criativos</div><div class="criativos">${l.map((c) => `<div class="criativo">${c.img ? `<img src="${esc(c.img)}" loading="lazy">` : '<div class="noimg">sem miniatura</div>'}<div style="padding:6px 8px"><b>${esc(c.o.produto)}</b><div class="meta">${c.video ? '🎬' : '🖼'} desde ${dia(c.inicio)} · ${c.mult || 1} veiculação(ões)</div></div><p>${esc(c.texto)}</p><div style="padding:0 8px 8px;display:flex;gap:6px"><a class="btn sm" href="${url(c.link)}" target="_blank" rel="noopener">Biblioteca</a><button class="btn sm" onclick="detalhe('${esc(c.o.chave)}')">Oferta</button></div></div>`).join('') || '<div class="vazio">Sem criativos.</div>'}</div>`;
+  },
+  pendentes() {
+    const p = S.dados.pendentes || [];
+    return `<p class="meta">Ofertas que pareciam infoproduto, mas não puderam ser confirmadas: página inacessível, preço não identificado, checkout não encontrado ou moeda sem faixa. Elas não entram nas listas principais.</p>` + lista(p, 'Nenhuma oferta pendente.');
+  },
+  quase() {
+    const q = S.dados.quase || [];
+    return `<p class="meta">Ofertas com anúncios ativos que foram reprovadas na validação, com o motivo. Use para conferir se o filtro está correto; os critérios não são afrouxados automaticamente.</p>` +
+      (q.length ? `<table><tr><th>Oferta</th><th>Motivo da reprovação</th><th>Anúncios na amostra</th><th>País</th><th></th></tr>${q.map((x) => `<tr><td><b>${esc(x.titulo || x.chave)}</b><div class="meta">${esc(x.anunciante)} · ${esc(x.chave)}</div></td><td>${esc(x.motivo)}</td><td>${num(x.anunciosAmostra)}</td><td>${esc(x.pais)}</td><td><a class="btn sm" href="${url(x.lp)}" target="_blank" rel="noopener">Página</a> <a class="btn sm" href="${url(x.biblioteca)}" target="_blank" rel="noopener">Biblioteca</a></td></tr>`).join('')}</table>` : '<div class="vazio">Nada aqui ainda.</div>');
+  },
+  descartadas() {
+    const d = S.dados.descartadas || [];
+    return `<p class="meta">Ofertas que você descartou. O motivo é usado para não trazer ofertas parecidas nas próximas minerações.</p>` +
+      (d.length ? `<table><tr><th>Oferta</th><th>Motivo</th><th>Data</th><th></th></tr>${d.map((x) => `<tr><td><b>${esc(x.produto || x.chave)}</b><div class="meta">${esc(x.chave)}</div></td><td>${esc(x.descarteMotivo)}</td><td>${data(x.descarteData)}</td><td><button class="btn sm" onclick="acao('restaurar','${esc(x.chave)}')">Restaurar</button></td></tr>`).join('')}</table>` : '<div class="vazio">Nenhuma oferta descartada.</div>');
+  },
+  historico() {
+    return S.exec.length ? `<table><tr><th>Início</th><th>Tipo</th><th>Status</th><th>Países / nichos</th><th>Buscas</th><th>Anunciantes</th><th>Novas</th><th>Atualizadas</th><th>Descartadas</th><th>Pendentes</th><th>Duração</th><th></th></tr>
+      ${S.exec.map((e, i) => `<tr><td>${data(e.inicio)}</td><td>${esc(e.gatilho)} · ${esc(e.modo)}</td><td>${e.status === 'falhou' ? `<span class="tag bad" title="${esc(e.erro)}">falhou</span>` : '<span class="tag ok">concluída</span>'}</td><td>${esc((e.paises || []).join(', '))}<div class="meta">${esc((e.nichos || []).join(', '))}${e.termos?.length ? ' · ' + esc(e.termos.join(', ')) : ''}</div></td><td>${num(e.buscas)}</td><td>${num(e.anunciantes)}</td><td>${num(e.novasAprovadas)}</td><td>${num(e.atualizadas)}</td><td>${num(e.descartadas)}</td><td>${num(e.pendentes)}</td><td>${e.minutos ?? '—'} min</td><td><button class="btn sm" onclick="verExec(${i})">Registro</button></td></tr>`).join('')}</table>` : '<div class="vazio">Nenhuma mineração registrada ainda.</div>';
+  },
+  config() {
+    const c = { intervaloHoras: 6, paises: 'BR', nichos: 'Todos', modo: 'rapida', ...S.cfg };
+    const fx = { BR: { min: 5, max: 147 }, LATAM: { min: 3, max: 29.9 }, US: { min: 7, max: 49.9 }, EU: { min: 5, max: 49.9 }, ...(c.faixas || {}) };
+    const p = pesos();
+    const nomes = { volume: 'Volume de anúncios', longevidade: 'Longevidade', crescimento: 'Crescimento', diversidade: 'Diversidade de criativos', funil: 'Funil comercial', modelagem: 'Modelagem sem marca pessoal', internacional: 'Internacionalização' };
+    return `<div class="duas"><div class="painel"><h2>Atualização automática</h2>
+      <p><select class="campo" id="cInt">${[[1, 'A cada 1 hora'], [3, 'A cada 3 horas'], [6, 'A cada 6 horas (padrão)'], [12, 'A cada 12 horas'], [24, 'A cada 24 horas'], [0, 'Desligada']].map(([v, t]) => `<option value="${v}" ${+c.intervaloHoras === v ? 'selected' : ''}>${t}</option>`).join('')}</select></p>
+      <p class="meta">Intervalos curtos aumentam a chance de a Biblioteca de Anúncios limitar o acesso temporariamente. 6 h é o equilíbrio recomendado.</p>
+      <h2>Padrões da mineração</h2>
+      <p>Países: <input class="campo" id="cPaises" value="${esc(c.paises)}" style="max-width:100%;width:100%"><span class="meta">Códigos (BR, MX, US…) ou grupos (Brasil, LATAM, Estados Unidos, Europa e outros).</span></p>
+      <p>Nichos: <input class="campo" id="cNichos" value="${esc(c.nichos)}" style="max-width:100%;width:100%"><span class="meta">"Todos" ou nomes separados por vírgula.</span></p>
+      <p><label><input type="radio" name="cm" value="rapida" ${c.modo !== 'completa' ? 'checked' : ''}> Rápida</label> &nbsp; <label><input type="radio" name="cm" value="completa" ${c.modo === 'completa' ? 'checked' : ''}> Completa</label></p>
+    </div><div class="painel"><h2>Faixas de preço low ticket</h2>
+      <table><tr><th>Região</th><th>Moeda</th><th>Mínimo</th><th>Máximo</th></tr>${[['BR', 'Brasil', 'R$'], ['LATAM', 'LATAM', 'US$'], ['US', 'EUA / CA / AU', 'US$'], ['EU', 'Europa', '€']].map(([k, n, m]) => `<tr><td>${n}</td><td>${m}</td><td><input class="campo" type="number" step="0.01" data-fx="${k}.min" value="${fx[k].min}" style="width:90px"></td><td><input class="campo" type="number" step="0.01" data-fx="${k}.max" value="${fx[k].max}" style="width:90px"></td></tr>`).join('')}</table>
+      <h2 style="margin-top:16px">Pesos do Opportunity Score</h2>
+      ${Object.keys(PESOS_PADRAO).map((k) => `<div style="display:grid;grid-template-columns:200px 90px;gap:8px;align-items:center;margin:4px 0"><span>${nomes[k]}</span><input class="campo" type="number" min="0" max="100" data-peso="${k}" value="${p[k]}"></div>`).join('')}
+      <p class="meta">O score é recalculado na hora, no painel, com estes pesos.</p>
+    </div></div><button class="btn pri" id="salvarCfg">Salvar configurações</button>`;
+  },
+};
+window.verExec = (i) => { const e = S.exec[i]; modal(`<h2 style="margin-top:0">Mineração de ${data(e.inicio)}</h2>${e.erro ? `<div class="erro-box">${esc(e.erro)}</div>` : ''}<h3>Buscas feitas (${(e.buscasFeitas || []).length})</h3><table><tr><th>Termo</th><th>País</th><th>Anúncios carregados</th><th>Total na Biblioteca</th></tr>${(e.buscasFeitas || []).map((b) => `<tr><td>${esc(b.q)}</td><td>${esc(b.pais)}</td><td>${b.anuncios}</td><td>${b.total == null ? '—' : '~' + num(b.total)}</td></tr>`).join('')}</table><h3>Registro</h3><div class="log">${(e.eventos || []).map((x) => `<div class="${esc(x.tipo)}">${new Date(x.t).toLocaleTimeString('pt-BR')}  ${esc(x.msg)}</div>`).join('')}</div>`); };
+
+const TITULOS = Object.fromEntries(ABAS.filter((a) => a !== '-'));
+function renderAba() {
+  $('#titulo').textContent = TITULOS[S.aba];
+  $('#subtitulo').textContent = S.dados?.atualizadoEm ? `Dados de ${data(S.dados.atualizadoEm)} · somente dados reais coletados da Biblioteca de Anúncios da Meta` : '';
+  $('#conteudo').innerHTML = ABA[S.aba]();
+  ligarFiltros();
+  if (S.aba === 'minerar') {
+    $('#btnMinerar')?.addEventListener('click', () => {
+      const paises = [...document.querySelectorAll('input[name=mp]:checked')].map((x) => x.value).join(',');
+      const nichos = [...document.querySelectorAll('input[name=mn]:checked')].map((x) => x.value).join(',');
+      minerar({ paises, nichos, termos: $('#mt').value.trim(), modo: document.querySelector('input[name=mm]:checked').value });
+    });
+  }
+  if (S.aba === 'config') {
+    $('#salvarCfg').onclick = async () => {
+      const faixas = {}; document.querySelectorAll('[data-fx]').forEach((i) => { const [k, c] = i.dataset.fx.split('.'); (faixas[k] ||= {})[c] = +i.value; });
+      const pesosN = {}; document.querySelectorAll('[data-peso]').forEach((i) => (pesosN[i.dataset.peso] = +i.value));
+      const valor = { intervaloHoras: +$('#cInt').value, paises: $('#cPaises').value, nichos: $('#cNichos').value, modo: document.querySelector('input[name=cm]:checked').value, faixas, pesos: pesosN };
+      S.cfg = { ...S.cfg, ...valor }; render();
+      try { await api('/api/acao', { tipo: 'config', valor: JSON.stringify(valor) }); toast('Configurações salvas.'); }
+      catch (e) { toast('Pesos aplicados só neste navegador por enquanto. ⚠️ ' + esc(e.message), 8000); }
+    };
+  }
+}
+function render() { renderMenu(); renderAba(); renderStatus(); }
+
+// Volta do login com GitHub: troca o código de uso único (no fragmento da URL) pelo cookie de sessão do servidor
+if (BACKEND && location.hash.startsWith('#sessao=')) {
+  const codigo = location.hash.slice(8);
+  history.replaceState(null, '', location.pathname + location.search);
+  try { const r = await fetch(BACKEND + '/auth/sessao', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codigo }) }); if (r.ok) { S.eu = (await r.json()).login; toast('Conectado. Este navegador fica lembrado.'); } else toast('⚠️ Não foi possível concluir o login.'); } catch (e) { toast('⚠️ Falha ao conectar com o servidor.'); }
+}
+await carregar();
+atualizarStatus();
+setInterval(async () => { const d = await lerJson('ofertas.json', null); if (d?.atualizadoEm && d.atualizadoEm !== S.carregadoEm) { await carregar(); toast('Novos dados carregados.'); } }, 5 * 60000);
+</script>
+</body>
+</html>

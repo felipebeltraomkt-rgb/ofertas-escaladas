@@ -1,0 +1,30 @@
+name: Ação do painel
+run-name: ${{ inputs.tipo }} ${{ inputs.chave }}
+on:
+  workflow_dispatch:
+    inputs:
+      tipo: {type: string, required: true}
+      chave: {type: string, default: ''}
+      motivo: {type: string, default: ''}
+      valor: {type: string, default: ''}
+permissions:
+  contents: write
+concurrency:
+  group: acoes
+  cancel-in-progress: false
+jobs:
+  acao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Aplicar ação
+        env: {TIPO: '${{ inputs.tipo }}', CHAVE: '${{ inputs.chave }}', MOTIVO: '${{ inputs.motivo }}', VALOR: '${{ inputs.valor }}'}
+        run: |
+          bash scripts/restaurar-site.sh
+          node acao.mjs
+          bash scripts/publicar.sh "Painel: $TIPO"

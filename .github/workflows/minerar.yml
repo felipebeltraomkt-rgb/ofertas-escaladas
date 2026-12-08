@@ -1,58 +1,72 @@
-﻿name: Atualizar ofertas
-
+name: Minerar ofertas
+run-name: ${{ github.event_name == 'schedule' && 'Agenda automática' || format('Mineração {0}', inputs.pedido) }}
 on:
   workflow_dispatch:
     inputs:
-      modo:
-        description: 'Tipo de varredura'
-        type: choice
-        options: [rapida, completa]
-        default: rapida
+      paises: {description: 'Países (BR, MX, US… ou Brasil, LATAM, Estados Unidos, Europa e outros)', type: string, default: ''}
+      nichos: {description: 'Nichos (vazio = os das Configurações)', type: string, default: ''}
+      termos: {description: 'Termos personalizados', type: string, default: ''}
+      modo: {description: 'rapida ou completa', type: string, default: ''}
+      pedido: {description: 'Identificador do pedido feito no painel', type: string, default: ''}
   schedule:
-    - cron: '0 12 * * *' # todo dia às 9h (horário de Brasília)
-
+    - cron: '17 * * * *' # confere a agenda de hora em hora; só minera quando o intervalo escolhido no painel venceu
 permissions:
   contents: write
-
 concurrency:
   group: minerar
   cancel-in-progress: false
-
 jobs:
   minerar:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
+    env:
+      PAISES: ${{ inputs.paises }}
+      NICHOS: ${{ inputs.nichos }}
+      TERMOS: ${{ inputs.termos }}
+      MODO: ${{ inputs.modo }}
+      GATILHO: ${{ github.event_name == 'schedule' && 'automática' || 'manual' }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Instalar dependências
+      - name: Iniciando mineração
+        uses: actions/checkout@v4
+      - name: Verificar agenda
+        id: agenda
+        run: node scripts/agenda.mjs
+        env: {EVENTO: '${{ github.event_name }}'}
+      - name: Preparar navegador
+        if: steps.agenda.outputs.rodar == 'true'
         run: |
           npm ci
           npx playwright-core install --with-deps chromium
-
-      - name: Minerar ofertas
-        run: node minerar.mjs ${{ inputs.modo == 'completa' && 'completo' || '' }}
-
-      - name: Salvar histórico de crescimento
+          bash scripts/restaurar-site.sh
+      - name: Buscando novos anúncios
+        if: steps.agenda.outputs.rodar == 'true'
+        run: node minerar.mjs descoberta
+      - name: Identificando ofertas
+        if: steps.agenda.outputs.rodar == 'true'
+        run: node minerar.mjs identificacao
+      - name: Validando páginas de vendas
+        if: steps.agenda.outputs.rodar == 'true'
+        run: node minerar.mjs validacao
+      - name: Eliminando ofertas irrelevantes
+        if: steps.agenda.outputs.rodar == 'true'
+        run: node minerar.mjs eliminacao
+      - name: Analisando sinais de escala
+        if: steps.agenda.outputs.rodar == 'true'
+        run: node minerar.mjs escala
+      - name: Atualizando banco de dados
+        if: steps.agenda.outputs.rodar == 'true'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/historico.json
-          git diff --cached --quiet || git commit -m "Histórico $(date +%F)"
-          git push
-
-      - name: Publicar o site
+          git fetch -q origin main
+          for f in feedback aprendizado concorrencia config; do git checkout origin/main -- data/$f.json 2>/dev/null || true; done
+          node minerar.mjs banco
+          bash scripts/publicar.sh "Mineração ${{ github.run_id }}"
+      - name: Mineração concluída
+        if: steps.agenda.outputs.rodar == 'true'
+        run: echo "Mineração concluída"
+      - name: Registrar falha
+        if: failure() && steps.agenda.outputs.rodar == 'true'
         run: |
-          cd site
-          touch .nojekyll
-          git init -q -b gh-pages
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Ofertas $(date +%F)"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+          git checkout -- data/ 2>/dev/null || true
+          node minerar.mjs falha
+          bash scripts/publicar.sh "Mineração ${{ github.run_id }} falhou"
