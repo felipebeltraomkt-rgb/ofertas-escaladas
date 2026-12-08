@@ -373,6 +373,23 @@ async function banco(fonte) {
     atualizadas++;
   }
   for (const [k, o] of bib) if (descartadas.has(k)) bib.delete(k);
+  // Regras novas valem também para o que já estava na biblioteca:
+  // mesma oferta em domínios diferentes (mesmo checkout) vira UMA; app por assinatura sai.
+  const porCheckout = {};
+  for (const o of [...bib.values()].sort((a, b) => (b.ativos || 0) - (a.ativos || 0))) {
+    if (/^\s*app\b|assinatura (mensal|anual)|plano (mensal|anual)/i.test(o.titulo || '')) {
+      quase.push({ chave: o.chave, titulo: o.titulo || '', motivo: 'aplicativo ou software por assinatura', anunciosAmostra: o.ativos || 0, pais: (o.paises || ['BR'])[0], lp: o.lp, vsl: !!o.vsl });
+      bib.delete(o.chave); continue;
+    }
+    if (!o.checkout) continue;
+    const k = chaveOferta(o.checkout) + '|' + (o.paises || ['BR'])[0];
+    const prim = porCheckout[k];
+    if (!prim) { porCheckout[k] = o; continue; }
+    prim.dominios = [...new Set([...(prim.dominios || [prim.chave]), o.chave, ...(o.dominios || [])])];
+    prim.anunciantes = [...new Map([...(prim.anunciantes || []), ...(o.anunciantes || [])].map((a) => [a.pageId || a.nome || JSON.stringify(a), a])).values()];
+    bib.delete(o.chave);
+    log('etapa', `${o.chave} é a mesma oferta que ${prim.chave} (mesmo checkout): agrupadas`);
+  }
 
   const concorrencia = lerDados('concorrencia.json', {});
   const ofertas = [...bib.values()].map((o) => { o.concorrencia = concorrencia[o.id] || o.concorrencia || null; o.nivel = nivelEscala(o.ativos); o.scoreInfo = calcularScore(o); return o; })
