@@ -48,7 +48,7 @@ function config() {
   const completo = /complet/i.test(process.env.MODO || CFG_PAINEL.modo);
   return {
     paises, nichos: lista(process.env.NICHOS || CFG_PAINEL.nichos), termos: lista(process.env.TERMOS).slice(0, 20), completo,
-    maxBuscas: +process.env.MAX_BUSCAS || (completo ? 70 : 30), maxAnunciantes: +process.env.MAX_ANUNCIANTES || (completo ? 400 : 220), minAnunciante: 3,
+    maxBuscas: +process.env.MAX_BUSCAS || (completo ? 70 : 36), maxAnunciantes: +process.env.MAX_ANUNCIANTES || (completo ? 400 : 220), minAnunciante: 3,
     limiteMin: +process.env.LIMITE_MIN || (completo ? 160 : 110), gatilho: process.env.GATILHO || 'manual', faixas: { ...FAIXAS, ...(CFG_PAINEL.faixas || {}) },
   };
 }
@@ -78,7 +78,7 @@ async function descoberta(fonte, buscasExtras) {
   const porPais = Math.max(4, Math.floor(cfg.maxBuscas / cfg.paises.length));
   let semResultado = 0, totalCards = 0;
   for (const pais of cfg.paises) {
-    const buscas = buscasExtras ? buscasExtras.filter((b) => b.pais === pais) : gerarBuscas({ nichos: cfg.nichos, termos: cfg.termos, idiomas: PAISES[pais].idiomas, completo: cfg.completo }).slice(0, porPais);
+    const buscas = buscasExtras ? buscasExtras.filter((b) => b.pais === pais) : gerarBuscas({ nichos: cfg.nichos, termos: cfg.termos, idiomas: PAISES[pais].idiomas, completo: cfg.completo, rodada: lerDados("execucoes.json", []).filter((x) => x.status === "concluída").length }).slice(0, porPais);
     if (!buscas.length) continue;
     log('etapa', `Consultando anúncios em ${PAISES[pais].nome}: ${buscas.length} buscas`);
     for (const b of buscas) {

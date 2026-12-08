@@ -171,3 +171,12 @@ test('extra: quiz "Etapa 1 de 14" com checkout é funil de quiz; tela anti-robô
   const v = classificar({ url: 'https://vsl-exemplo.com', html: '<script src="https://scripts.converteai.net/a/players/b/v4/player.js"></script>', checkoutUrls: 'https://pay.hub.la/X', menu: true, links: 6, texto: TESTE + 'LÍDERES QUEREM DERRUBAR ESTE VÍDEO. ASSISTA AGORA. Política de Privacidade Termos de Uso Sobre nós Contato' });
   assert.equal(v.vsl, true); assert.equal(v.info, true, v.motivo);
 });
+
+test('Rodízio de buscas: minerações seguidas exploram termos novos e priorizam nichos religiosos', async () => {
+  const { gerarBuscas, NICHOS_PRIORITARIOS } = await import('../lib/nichos.mjs');
+  const r0 = gerarBuscas({ rodada: 0 }).map((b) => b.q), r1 = gerarBuscas({ rodada: 1 }).map((b) => b.q);
+  const repetidas = r1.filter((q) => r0.includes(q)).length;
+  assert.ok(repetidas < r1.length / 3, `rodadas seguidas repetem ${repetidas} de ${r1.length} buscas`);
+  assert.ok(r0.length <= 36, 'cabe no limite de buscas da mineração rápida');
+  assert.ok(NICHOS_PRIORITARIOS.has('Catolicismo') && r0.slice(0, 12).some((q) => /terço|novena|nossa senhora/.test(q)), 'catolicismo entre as primeiras buscas');
+});
