@@ -160,3 +160,14 @@ test('extra: agenda automática respeita o intervalo (padrão 6 h)', () => {
   assert.equal(deveRodar({ evento: 'schedule', intervaloHoras: 0, ultimaExecucao: null, agora }).rodar, false);
   assert.equal(deveRodar({ evento: 'workflow_dispatch', intervaloHoras: 6, ultimaExecucao: '2026-12-07T11:59:00Z', agora }).rodar, true);
 });
+
+test('extra: preço de checkout real (fixtures copiadas de checkouts Hotmart/Monetizze/Hub.la)', () => {
+  assert.equal(extrairPreco('Os 7 Améns da madrugada 12x de R$ 30,72 Nome 1X de R$ 297,00 2X de R$ 156,32 3X de R$ 105,99').valor, 297);
+  assert.equal(extrairPreco('Autor: Equipe 12 x de R$ 18,64 * Ou R$ 189,00 à vista Preço promocional').valor, 189);
+});
+test('extra: quiz "Etapa 1 de 14" com checkout é funil de quiz; tela anti-robô não reprova', () => {
+  const q = classificar({ url: 'https://salmos-exemplo.online', checkoutUrls: 'https://checkout.payt.com.br/abc', texto: TESTE + 'ETAPA 1 DE 14 7 SALMOS PARA O AMOR Há quanto tempo ele foi embora? Menos de uma semana. Algumas semanas.', links: 0 });
+  assert.equal(q.info, true, q.motivo); assert.equal(q.funil, 'Quiz + checkout');
+  const v = classificar({ url: 'https://vsl-exemplo.com', html: '<script src="https://scripts.converteai.net/a/players/b/v4/player.js"></script>', checkoutUrls: 'https://pay.hub.la/X', menu: true, links: 6, texto: TESTE + 'LÍDERES QUEREM DERRUBAR ESTE VÍDEO. ASSISTA AGORA. Política de Privacidade Termos de Uso Sobre nós Contato' });
+  assert.equal(v.vsl, true); assert.equal(v.info, true, v.motivo);
+});

@@ -209,6 +209,17 @@ function eliminacao() {
     o.status = 'aprovada'; aprov++;
     log('aprovada', `Oferta aprovada: ${o.titulo || o.chave} · ${o.funil} · ${o.tipo} · ${o.preco.moeda} ${o.preco.valor} (${o.precoFonte})`);
   }
+  // Mesma oferta em domínios diferentes (mesmo link de checkout) = UMA oferta: junta anúncios e anunciantes
+  const porCheckout = {};
+  for (const o of Object.values(E.ofertas).filter((x) => x.status === 'aprovada' && x.checkout)) {
+    const k = chaveOferta(o.checkout) + '|' + o.pais;
+    const prim = porCheckout[k];
+    if (!prim) { porCheckout[k] = o; continue; }
+    Object.assign(prim.cards, o.cards); Object.assign(prim.anunciantes, o.anunciantes);
+    (prim.dominios ||= [prim.chave]).push(o.chave);
+    o.status = 'duplicada'; o.motivo = `mesma oferta que ${prim.chave} (mesmo checkout)`; aprov--;
+    log('etapa', `${o.chave} é a mesma oferta que ${prim.chave} (mesmo checkout): agrupadas`);
+  }
   log('etapa', `Eliminação: ${aprov} aprovadas, ${elim} eliminadas, ${pend} pendentes de validação`);
 }
 
