@@ -406,7 +406,7 @@ async function banco(fonte) {
   gravarDados('execucoes.json', execucoes.slice(0, 30));
   gravarDados('historico.json', historico);
   gravarDados('reprovados.json', Object.fromEntries(Object.entries(reprovados).filter(([, v]) => (Date.now() - new Date(v.data)) / 864e5 < 30)));
-  const saida = { atualizadoEm: agora, ultimaExecucao: execucao, ofertas, descartadas: anteriores.descartadas || [], pendentes: [...pendentes, ...(anteriores.pendentes || []).filter((p) => !bib.has(p.chave) && !pendentes.find((x) => x.chave === p.chave))].slice(0, 150), quase: quase.sort((a, b) => b.anunciosAmostra - a.anunciosAmostra).slice(0, 120) };
+  const saida = { atualizadoEm: agora, ultimaExecucao: execucao, ofertas, descartadas: anteriores.descartadas || [], pendentes: [...pendentes, ...(anteriores.pendentes || []).filter((p) => !bib.has(p.chave) && !pendentes.find((x) => x.chave === p.chave))].slice(0, 150), quase: [...quase, ...(anteriores.quase || []).filter((q) => !bib.has(q.chave) && !descartadas.has(q.chave) && !quase.find((x) => x.chave === q.chave))].sort((a, b) => b.anunciosAmostra - a.anunciosAmostra).slice(0, 200) };
   gravarDados('ofertas.json', saida);
   log('etapa', `Banco atualizado: ${novasAprovadas} ofertas novas aprovadas, ${atualizadas} atualizadas, ${execucao.descartadas} descartadas, ${pendentes.length} pendentes`);
   return saida;
