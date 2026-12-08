@@ -51,6 +51,9 @@ const NICHOS = [
   N('Música', 'violão|teclado|guitarra|cantar|música|louvores|partitura|bateria'),
 ];
 
+// Marcas grandes, varejo, telecom e bancos (não são infoprodutos low ticket)
+const MARCAS = /amazon.|mercadolivre|magazineluiza|magalu|shopee|aliexpress|shein|temu.|americanas|casasbahia|pontofrio|carrefour|paodeacucar|pão de açúcar|assai|atacad|bemol|lojastorra|renner|riachuelo|cea.com|netshoes|centauro|vivo.com|(^|W)vivo($|W)|tim.com|(^|W)tim brasil|claro.com|oi.com|nubank|itau.com|bradesco|santander|caixa.gov|bb.com|inter.co|c6bank|picpay|mercadopago|infinitepay|pagbank|btg|xp.com|ifood|uber.com|99app|didiglobal|rappi|globo|torcedorpremiado|flamengo|corinthians|palmeiras|natura.|boticario|avon.com|sephora|olx|webmotors|mobiauto|jeep|fiat|honda|toyota|volkswagen|chevrolet|samsung|apple.com|motorola|xiaomi|unimed|hapvida|amil.com|audible|netflix|spotify|disney|hbo|globoplay|kfc|mcdonald|burger king|coca-cola|ambev|heineken|unicesumar|unip.|estacio|anhanguera|cruzeirodosul|faap/i;
+
 // Sinais fortes de infoproduto na página de vendas
 const SINAL_INFO = /acesso imediato|acesso vital[ií]cio|garantia (incondicional |total )?de \d+ dias|\d+ dias de garantia|e-?book|b[ôo]nus|[áa]rea de membros|receba .{0,25}e-?mail|compra (100% )?segura|ambiente seguro|acesso ao (curso|conte[úu]do|material)|download imediato|formato digital|material digital|produto digital/gi;
 const CHECKOUTS = /pay\.hotmart|hotmart\.com\/(product|pt-br\/marketplace)|go\.hotmart|pay\.kiwify|kiwify\.app|sun\.eduzz|chk\.eduzz|eduzz\.com|pay\.cakto|cakto\.com|perfectpay|monetizze|lastlink|ggcheckout|braip|ticto|greenn|pepper\.com|payt\.|yampi/i;
@@ -276,6 +279,7 @@ const nicho = (txt) => { let best = ['Outros', 0]; for (const [nm, re] of NICHOS
 const ehInfo = (a) => {
   const pb = (a.precos || []).some((p) => p >= 5 && p <= 197);
   if (a.ativos > 3000 && !a.temCheckout) return false; // grandes marcas
+  if (MARCAS.test((a.lpFinal || a.lp || "") + " " + (a.nome || ""))) return false;
   return a.temCheckout || a.sinais >= 2 || (a.sinais >= 1 && pb) || (a.vsl && a.sinais >= 1);
 };
 fs.writeFileSync(path.join(DATA, 'diagnostico.json'), JSON.stringify(ofertas.map((a) => ({ nome: a.nome, ativos: a.ativos, lp: a.lp, checkout: a.temCheckout, sinais: a.sinais, precos: (a.precos || []).slice(0, 5), vsl: a.vsl, info: ehInfo(a) })), null, 1));
